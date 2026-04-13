@@ -4,6 +4,16 @@ A full-stack web application for managing library books, borrowing records, and 
 
 ---
 
+## 🔗 **Live Application**
+
+### **[➡️ CLICK HERE TO VISIT THE LIVE APP ➡️](https://library-management-system-xzxc.onrender.com)**
+
+**Login Credentials:**
+- **Username:** `librarian`
+- **Password:** `library2024`
+
+---
+
 ## ✨ Features
 
 ### 📖 Book Management
