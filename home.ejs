@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 15px; color: white; display: flex; justify-content: space-between; align-items: center;">
+      <h1 style="margin: 0; font-size: 1.8rem; text-shadow: 2px 2px 4px rgba(0,0,0,0.3);">📚 Library Management System</h1>
+      <a href="/logout?sessionId=<%= sessionId %>" style="background-color: #dc3545; color: white; padding: 8px 16px; border-radius: 5px; text-decoration: none; font-weight: bold;">Logout</a>
+    </div>
+    
+    <% if (error) { %>
+      <div style="max-width: 1000px; margin: 20px auto; background-color: #f8d7da; color: #721c24; padding: 15px; border-radius: 5px; border: 1px solid #f5c6cb;">
+        <strong>✗ Error:</strong> <%= error %>
+      </div>
+    <% } %>
+    
+    <div class="container">
+        <!-- Display Books-->
+        <table>
+          <thead>
+            <tr>
+              <th>Book Name</th>
+              <th>Author</th>
+              <th>Pages</th>
+              <th>Price</th>
+              <th>Status</th>
+              <th>Borrower Name</th>
+              <th>USN</th>
+              <th>Borrowed Date</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+            <% data.forEach(element => { %>
+              <tr>
+                <td><%= element.bookName %></td>
+                <td><%= element.bookAuthor %></td>
+                <td><%= element.bookPages %></td>
+                <td><%= element.bookPrice %></td>
+                <td><span style="padding: 4px 8px; border-radius: 4px; color: white; background-color: <%= element.bookState === 'Available' ? '#28a745' : '#dc3545' %>"><%= element.bookState %></span></td>
+                <td><%= element.borrowerName || '-' %></td>
+                <td><%= element.usn || '-' %></td>
+                <td><%= element.borrowedDate || '-' %></td>
+                <td>
+                    <% if(element.bookState === 'Available') { %>
+                        <form action="/issue-book" method="POST" style="display: inline;">
+                            <input type="hidden" name="bookName" value="<%= element.bookName %>" />
+                            <input type="hidden" name="sessionId" value="<%= sessionId %>" />
+                            <button type="button" onclick="showIssueForm('<%= element.bookName %>');">Issue</button>
+                        </form>
+                    <% } else { %>
+                        <form action="/return" method="POST" style="display: inline;">
+                            <input type="hidden" name="bookName" value="<%= element.bookName %>" />
+                            <input type="hidden" name="sessionId" value="<%= sessionId %>" />
+                            <button type="submit">Return</button>
+                        </form>
+                    <% } %>
+                    <form action="/delete" method="POST" style="display: inline;">
+                        <input type="hidden" name="bookName" value="<%= element.bookName %>" />
+                        <input type="hidden" name="sessionId" value="<%= sessionId %>" />
+                        <button type="submit" style="background-color: #dc3545;">Delete</button>
+                    </form>
+                </td>
+              </tr>
+            <% }); %>
+        </table>
+        
+        <!-- Issue Book Modal -->
+        <div id="issueModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000;">
+          <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: white; padding: 30px; border-radius: 10px; box-shadow: 0 10px 25px rgba(0,0,0,0.3); width: 90%; max-width: 400px;">
+            <h2 style="margin-top: 0;">Issue Book - Borrower Details *Required</h2>
+            <form id="issueForm" action="/issue-book" method="POST">
+              <input type="hidden" id="bookNameField" name="bookName" />
+              <input type="hidden" name="sessionId" value="<%= sessionId %>" />
+              <label style="display: block; margin-bottom: 5px; font-weight: bold;">Borrower Name *</label>
+              <input type="text" name="borrowerName" placeholder="Enter borrower name" required style="width: 100%; padding: 10px; margin-bottom: 15px; border: 2px solid #ddd; border-radius: 5px;" />
+              
+              <label style="display: block; margin-bottom: 5px; font-weight: bold;">USN *</label>
+              <input type="text" name="usn" placeholder="Enter USN" required style="width: 100%; padding: 10px; margin-bottom: 15px; border: 2px solid #ddd; border-radius: 5px;" />
+              
+              <label style="display: block; margin-bottom: 5px; font-weight: bold;">Date of Borrow *</label>
+              <input type="date" name="borrowedDate" required style="width: 100%; padding: 10px; margin-bottom: 15px; border: 2px solid #ddd; border-radius: 5px;" />
+              
+              <div style="display: flex; gap: 10px;">
+                <button type="submit" style="flex: 1; padding: 10px; background-color: #28a745; color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: bold;">Issue Book</button>
+                <button type="button" onclick="closeIssueForm()" style="flex: 1; padding: 10px; background-color: #6c757d; color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: bold;">Cancel</button>
+              </div>
+            </form>
+          </div>
+        </div>
+        
+        <div class="form-section">
+          <h2>Add Books</h2>
+          <form action="/add-book" method="POST">
+            <input type="hidden" name="sessionId" value="<%= sessionId %>" />
+            <input type="text" name="bookName" placeholder="Book Name" required />
+            <input type="text" name="bookAuthor" placeholder="Book Author" required />
+            <input type="number" name="bookPages" placeholder="Book Pages" required />
+            <input type="number" name="bookPrice" placeholder="Book Price" required />
+            <button type="submit" class="add-btn">Add Book</button>
+          </form>
+        </div>
+    </div>
+    <script>
+      function showIssueForm(bookName) {
+        document.getElementById('bookNameField').value = bookName;
+        document.getElementById('issueModal').style.display = 'block';
+      }
+      
+      function closeIssueForm() {
+        document.getElementById('issueModal').style.display = 'none';
+        document.getElementById('issueForm').reset();
+      }
+      
+      // Close modal when clicking outside
+      window.onclick = function(event) {
+        const modal = document.getElementById('issueModal');
+        if (event.target == modal) {
+          modal.style.display = 'none';
+        }
+      }
+    </script>
+  </body>
+</html>
